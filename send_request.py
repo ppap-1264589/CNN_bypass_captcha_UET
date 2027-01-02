@@ -117,10 +117,20 @@ def send_request_action(page, c_index, model_path: str | Path):
 
     if c_index % LOG_EVERY == 0 or c_index == LAST_INDEX:
         avg_conf = sum(conf for _, conf in confidence_details) / len(confidence_details)
-        print(f"Curr index:{cccd_value};Captcha:{captcha_value};Avg Confidence:{avg_conf:.2f};Status:{status};Note:{note_flag}")
+        print(f"{cccd_value};{captcha_value};{avg_conf:.2f};{status};{note_flag}")
 
     return resp_info.value
 
+
+
+
+
+def str_to_bool(value):
+    if value.lower() in ("true", "1", "yes"):
+        return True
+    elif value.lower() in ("false", "0", "no"):
+        return False
+    raise argparse.ArgumentTypeError("Giá trị phải là True hoặc False")
 
 def send_request_parse_args():
     parser = argparse.ArgumentParser()
@@ -131,6 +141,7 @@ def send_request_parse_args():
 
     parser.add_argument(
         "--headless", 
+        type=str_to_bool,
         required=True, 
         help="Chạy trình duyệt ở chế độ headless hoặc không. Ví dụ: --headless True")
     return parser.parse_args()
@@ -140,6 +151,7 @@ def main():
 
     start_index = get_start_index(RESPONSES_CSV, default=START_INDEX)
     print(f"Bắt đầu từ số CCCD cuối tìm được là {start_index} (đến {LAST_INDEX})")
+    print(f"Curr index;Captcha;Avg Confidence;Status;Note")
 
     with sync_playwright() as p:
         # Đổi thành True nếu muốn thấy trình duyệt hoạt động, False để chạy nền
