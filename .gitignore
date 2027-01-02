@@ -1,0 +1,8 @@
+.env
+.vscode
+__pycache__
+deep_learning/dataset
+deep_learning/dataset_processed
+deep_learning/dataset_splited
+preview.png
+README.pdf
