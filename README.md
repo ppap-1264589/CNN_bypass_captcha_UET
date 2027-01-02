@@ -57,7 +57,7 @@ Việc thu thập này được tự động hóa bằng thư viện requests.
 
 `crawl_raw_data.py` là một phiên bản thử nghiệm local trên máy để xem xét quá trình cào ảnh captcha thông qua endpoint này trông như thế nào. Ảnh mà bản thử nghiệm thu về được lưu tạm trong `preview.png`.
 
-Để có thể thu thập dữ liệu tự động theo quy mô lớn (2500 ảnh captcha), chúng ta có thể đưa nó lên Google Colab bằng file `Crawl_c_dataset.ipynb`. Mỗi khi cào xong số lượng dữ liệu cần thiết, ta sẽ được zip dataset lại và lưu trực tiếp vào Google Drive.
+Để có thể thu thập dữ liệu tự động theo quy mô lớn (5000 ảnh captcha), chúng ta có thể đưa nó lên Google Colab bằng file `notebooks/Crawl_c_dataset.ipynb`. Mỗi khi cào xong số lượng dữ liệu cần thiết, ta sẽ được zip dataset lại và lưu trực tiếp vào Google Drive.
 
 ### Tiền xử lý dữ liệu
 
@@ -92,7 +92,7 @@ Sau khi có phương pháp cắt ảnh hợp lý rồi thì chúng ta dùng thư
 
 Việc tạo GUI này giúp chúng ta tốn ít công sức hơn trong việc dò từng file một và đưa vào folder cụ thể. Đồng thời, tên file của ảnh sau khi được cắt và chia vào đúng folder, sẽ chính là 8 chữ số cuối trong mã băm SHA-256 của ảnh đó luôn.
 
-Sỡ dĩ phải đặt tên file theo mã băm bởi vì chúng ta muốn tránh trường hợp lưu trùng ảnh đã từng có (chả hạn, ảnh đúng ra đã được chia rồi lại bị chia lại vào tập data đang có). Với 12500 ảnh thì tỉ lệ đụng độ tên file khoảng 1.7% nhưng thực nghiệm cho thấy trong quá trình gán nhãn dữ liệu, không có hiện tượng đụng độ theo mã băm, mà ảnh được cắt xong có thể gán nhãn và đưa vào đúng folder ngay.
+Sỡ dĩ phải đặt tên file theo mã băm bởi vì chúng ta muốn tránh trường hợp lưu trùng ảnh đã từng có (chả hạn, ảnh đúng ra đã được chia rồi lại bị chia lại vào tập data đang có). Với 25000 ảnh thì tỉ lệ đụng độ tên file khoảng 1.7% nhưng thực nghiệm cho thấy trong quá trình gán nhãn dữ liệu, không có hiện tượng đụng độ theo mã băm, mà ảnh được cắt xong có thể gán nhãn và đưa vào đúng folder ngay.
 
 Các ảnh được cắt và gán nhãn xong sẽ được đưa vào `deep_learning/dataset/archived` đề phòng tình huống mất dữ liệu gốc và tránh trùng lặp với dữ liệu được thêm mới.
 
@@ -100,19 +100,19 @@ Các ảnh được cắt và gán nhãn xong sẽ được đưa vào `deep_lea
 
 Sử dụng kĩ thuật Stratified Sampling: Đối với mỗi lớp từ 0 đến 9, chọn ra mặc định 70% train, 15% val, 15% test, chúng ta có dataset được chia trong thư mục data_splited bằng code của `deep_learning/split_dataset.py`.
 
-| Lớp  |  Train |    Val |   Test |   Tổng |
-|:---: |  :---: |  :---: |  :---: |  :---: |
-| 0    |    853 |    183 |    182 |   1218 |
-| 1    |    878 |    188 |    189 |   1255 |
-| 2    |    883 |    189 |    190 |   1262 |
-| 3    |    896 |    192 |    192 |   1280 |
-| 4    |    880 |    189 |    188 |   1257 |
-| 5    |    889 |    190 |    191 |   1270 |
-| 6    |    888 |    190 |    190 |   1268 |
-| 7    |    859 |    184 |    184 |   1227 |
-| 8    |    862 |    185 |    185 |   1232 |
-| 9    |    862 |    185 |    184 |   1231 |
-| **TỔNG** |   **8750** |   **1875** |   **1875** |  **12500** |
+| Lớp      |   Train   |    Val   |   Test   |   Tổng    |
+|:---:     |   :---:   |  :---:   |  :---:   |  :---:    |
+| 0        |    1735   |    372   |    372   |   2479    |
+| 1        |    1777   |    381   |    380   |   2538    |
+| 2        |    1774   |    380   |    381   |   2535    |
+| 3        |    1744   |    374   |    373   |   2491    |
+| 4        |    1740   |    373   |    373   |   2486    |
+| 5        |    1786   |    383   |    382   |   2551    |
+| 6        |    1748   |    375   |    374   |   2497    |
+| 7        |    1715   |    368   |    367   |   2450    |
+| 8        |    1735   |    372   |    372   |   2479    |
+| 9        |    1746   |    374   |    374   |   2494    |
+| **TỔNG** | **17500** | **3752** | **3748** | **25000** |
 
 ### Thiết kế kiến trúc mạng
 
@@ -147,6 +147,8 @@ Sau đó các tensor ảnh được gom thành từng batch (mặc định 8 ả
 
 Toàn bộ quy trình train mạng được mô tả ở trong `deep_learning/train.py`.
 
+Có thể tăng tốc độ train với mạng phức tạp bằng `notebooks/Train_c_net.ipynb`.
+
 Mặc định là tốc độ học cố định 1e-3, thuật toán tối ưu Adam, Hàm mất mát CrossEntropyLoss và train theo 20 epoch.
 
 <div align="center">
@@ -172,10 +174,10 @@ Dãy số captcha thu được cùng với số CCCD đang xét đến sẽ đư
 ```powershell
 git clone https://github.com/ppap-1264589/CNN_bypass_captcha_UET.git
 cd CNN_bypass_captcha_UET
-python send_request.py --model deep_learning/models/resse_model.py
+python send_request.py --model deep_learning/models/resse_model.pt --headless False
 ```
 
-Xem dữ liệu được thu thập trả về ở trong `extracted.csv` và các thông tin được điền một cách tự động trong Chromium Playwright (với điều kiện headless=False trong `send_request.py`). Nếu không cần xem trực quan thông tin điền được thì đặt headless=True
+Xem dữ liệu được thu thập trả về ở trong `extracted.csv` và các thông tin được điền một cách tự động trong Chromium Playwright (với điều kiện headless=False trong `send_request.py`). Nếu không cần xem trực quan thông tin điền được thì đặt headless=True.
 
 <div align="center">
   <img width="824" height="260" alt="Capture" src="https://github.com/user-attachments/assets/f196b011-3a77-4445-b6a6-66b5c93f45f7" />
@@ -187,7 +189,7 @@ Xem dữ liệu được thu thập trả về ở trong `extracted.csv` và cá
 
 ### Thu thập dữ liệu
 
-Sử dụng file `Crawl_c_dataset.ipynb` để thu thập số lượng lớn dữ liệu trên Google Colab. Cần cho phép kết nối với Google Drive để lưu lại file zip của dataset các ảnh thu được.
+Sử dụng file `notebooks/Crawl_c_dataset.ipynb` để thu thập số lượng lớn dữ liệu trên Google Colab. Cần cho phép kết nối với Google Drive để lưu lại file zip của dataset các ảnh thu được.
 
 Hoặc có thể unzip trực tiếp file `all_datasets.7z` để lấy được tất cả dữ liệu cần có để train model mà không cần phải thu thập dữ liệu
 
@@ -213,7 +215,7 @@ Các tập được chia trong thư mục `deep_learning/dataset_splited`
 
 Pretrained model được lưu ở `deep_learning/models` có tên là `resse_model.pt`.
 
-Có thể sử dụng file `Train_c_net.ipynb` trên Google Colab để tăng tốc quá trình train model.
+Có thể sử dụng file `notebooks/Train_c_net.ipynb` trên Google Colab để tăng tốc quá trình train model.
 
 Nếu muốn train lại model từ dataset đã có, thực hiện các lệnh:
 
@@ -236,7 +238,7 @@ Kết quả biểu đồ được lưu ở `deep_learning/plots`
 
 ```powershell
 # Mặc định là sử dụng model pretrained ResSE
-python send_request.py --model deep_learning/models/resse_model.pt
+python send_request.py --model deep_learning/models/resse_model.pt --headless True
 ```
 
 Lệnh sẽ mở giả lập browser ngay trên máy tính để thực hiện thao tác nhập liệu và gửi request đến server để thu thập thông tin. Ta có thể xem trực tiếp quá trình điền vào form và bấm nút gửi một cách trực quan. (Để xem được trình duyệt thì phải đặt headless=False trong `send_request.py`)

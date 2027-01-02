@@ -128,6 +128,11 @@ def send_request_parse_args():
         "--model", 
         required=True, 
         help="Đường dẫn tới file của model. Ví dụ: --model deep_learning/models/resse_model.pt")
+
+    parser.add_argument(
+        "--headless", 
+        required=True, 
+        help="Chạy trình duyệt ở chế độ headless hoặc không. Ví dụ: --headless True")
     return parser.parse_args()
 
 def main():
@@ -139,7 +144,7 @@ def main():
     with sync_playwright() as p:
         # Đổi thành True nếu muốn thấy trình duyệt hoạt động, False để chạy nền
         # Mặc định trong google colab là chỉ được chạy nền, không hiển thị trình duyệt (headless=True)
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=bool(args.headless))
         try:
             next_cooldown = start_index + random.randint(BATCH_MIN, BATCH_MAX)
             page = browser.new_page()
